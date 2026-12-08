@@ -1,0 +1,24 @@
+---
+description: Forge Orgsmith guardrails — read before editing any file in this repository
+globs: ["**/*"]
+alwaysApply: true
+---
+
+Read AGENTS.md at the repository root first. In short:
+
+- Production Salesforce orgs are read-only. Only src/server/sf/writeGateway.ts may import WRITE_TOKEN or
+  create a SandboxWriteConnection. Never add a write operation to ReadConnection, never bypass the gateway,
+  never relax the production_never_writable constraint.
+- Secrets stay in the worker: nothing in src/server/api/ or src/web/ may import orgs/credentials.ts or call
+  unseal(). No API route returns a secret.
+- The model only proposes. Deployments need validation, an approval by another person bound to the package
+  hash, and a live drift check.
+- Model calls only through src/server/llm/gateway.ts (Azure OpenAI, budgeted). Org and wiki text is
+  untrusted data in prompts.
+- Use invented names (see src/server/sim/data.ts). Never real company, customer or product names.
+- Web client: no inline event handlers (CSP), escape with esc(), state changes through api().
+- Run `npm run typecheck` and `npm test` before finishing; do not weaken tests in test/invariants.test.ts.
+
+Task guides: docs/agents/REGISTRY.md (renaming the customer tables), JIRA.md (Jira Data Center),
+SFDX_HARDIS.md (sfdx-hardis pipeline), WIKI.md (Account/Order wiki), CHANGE_OPS.md, RULES.md,
+METADATA_TYPES.md.

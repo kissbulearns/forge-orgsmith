@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Orgsmith — mock-up (wire-frame)</title>
+<style>
+:root{
+  --bg:#f4f6fa; --panel:#fff; --ink:#1b2433; --muted:#64708a; --line:#e2e7f0; --soft:#eef2f8;
+  --brand:#e0662a; --brand2:#ffb35c; --nav:#151c29; --nav2:#1f2939; --navink:#c9d2e3;
+  --prod:#c62f3a; --prodbg:#fdecee; --sbx:#13805a; --sbxbg:#e6f6ef; --warn:#b26b00; --warnbg:#fff4e0;
+  --blue:#2f6fde; --bluebg:#e9f0fd; --violet:#7a4fd6; --teal:#138a8a; --red:#d93a45; --redbg:#fde9eb;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+.mock-ribbon{background:#2b2f3a;color:#ffd9a8;font-size:12px;text-align:center;padding:3px 8px;letter-spacing:.2px}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:var(--nav);color:#fff;border-bottom:1px solid #000}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.3px;min-width:180px;cursor:pointer}
+.logo .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#2a1200;font-weight:900}
+.logo small{display:block;font-weight:400;color:#8f9ab0;font-size:11px;margin-top:-3px}
+.sel{position:relative}
+.selbtn{background:var(--nav2);border:1px solid #33405a;color:#fff;border-radius:8px;padding:6px 10px;display:flex;align-items:center;gap:8px;min-width:200px;justify-content:space-between}
+.selbtn .lbl{font-size:10px;color:#8f9ab0;display:block;text-transform:uppercase;letter-spacing:.6px}
+.selbtn .val{font-weight:600}
+.menu{position:absolute;top:44px;left:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,40,.25);min-width:320px;z-index:50;display:none;max-height:440px;overflow:auto}
+.menu.open{display:block}
+.menu input{width:calc(100% - 16px);margin:8px;padding:7px 9px;border:1px solid var(--line);border-radius:7px}
+.menu .grp{padding:6px 12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;background:var(--soft)}
+.menu .it{padding:8px 12px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.menu .it:hover{background:var(--bluebg)}
+.menu .it small{color:var(--muted)}
+.toggle{display:flex;background:var(--nav2);border:1px solid #33405a;border-radius:8px;overflow:hidden}
+.toggle button{border:0;background:transparent;color:#aeb8cc;padding:7px 12px;font-weight:600}
+.toggle button.on.p{background:var(--prod);color:#fff}
+.toggle button.on.s{background:var(--sbx);color:#fff}
+.envbadge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;letter-spacing:.4px}
+.envbadge.p{background:var(--prod);color:#fff}.envbadge.s{background:var(--sbx);color:#fff}
+.spacer{flex:1}
+.tbtn{background:var(--nav2);border:1px solid #33405a;color:#fff;border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:#4f6390}
+.tbtn .sub{font-size:11px;color:#8f9ab0}
+.pill{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.avatar{width:30px;height:30px;border-radius:50%;background:#33405a;display:grid;place-items:center;font-weight:700;font-size:12px}
+.progress{height:3px;background:transparent;position:relative;overflow:hidden}
+.progress i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:width .3s}
+/* layout */
+.shell{display:flex;height:calc(100% - 56px - 3px - 22px)}
+.side{width:206px;background:var(--nav);color:var(--navink);padding:10px 8px;flex-shrink:0;overflow:auto}
+.side .navi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.side .navi:hover{background:var(--nav2)}
+.side .navi.on{background:#2a3650;color:#fff}
+.side .navi .ic{width:18px;text-align:center;opacity:.9}
+.side .navi .cnt{margin-left:auto;font-size:11px;background:#33405a;border-radius:999px;padding:0 7px}
+.side .sec{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#6d7891;margin:14px 10px 6px}
+.side .orgcard{margin:12px 6px 0;padding:10px;border-radius:10px;background:var(--nav2);font-size:12px}
+.side .orgcard b{color:#fff}
+.main{flex:1;overflow:auto;padding:18px 22px 40px}
+.banner{display:flex;gap:10px;align-items:center;border-radius:10px;padding:9px 12px;margin-bottom:14px;font-weight:600}
+.banner.p{background:var(--prodbg);color:var(--prod);border:1px solid #f3c2c7}
+.banner.s{background:var(--sbxbg);color:var(--sbx);border:1px solid #b9e6d2}
+h1{font-size:21px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:16px 0 8px}
+.sub{color:var(--muted)}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi .n{font-size:24px;font-weight:700}
+.kpi .l{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-weight:600;white-space:nowrap}
+.tag.red{background:var(--redbg);color:var(--red)}.tag.green{background:var(--sbxbg);color:var(--sbx)}
+.tag.amber{background:var(--warnbg);color:var(--warn)}.tag.blue{background:var(--bluebg);color:var(--blue)}
+.tag.violet{background:#f1ebfd;color:var(--violet)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);background:#fafbfd;position:sticky;top:0}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f7f9fe}
+.rev{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.rev .bar{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue),#7fa8f0)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#b8c3d8}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ok{background:var(--sbx);border-color:var(--sbx);color:#fff}
+.btn.danger{background:#fff;border-color:#f0b7bd;color:var(--red)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.lock{font-size:12px;color:var(--prod);font-weight:600}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:12px 0}
+.tabs button{border:0;background:none;padding:9px 13px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--brand)}
+/* explorer */
+.explorer{display:grid;grid-template-columns:260px 1fr;gap:14px;min-height:560px}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;overflow:auto;max-height:calc(100vh - 210px)}
+.tree input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px}
+.tn{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.tn:hover{background:var(--soft)}
+.tn.on{background:var(--bluebg);color:var(--blue);font-weight:600}
+.tn .c{margin-left:auto;font-size:11px;color:var(--muted)}
+.tn .car{width:12px;color:var(--muted)}
+.tn.child{padding-left:24px}
+.tn .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* code */
+.code{font:12.5px/1.6 var(--mono);background:#0f1522;color:#d7deeb;border-radius:10px;overflow:auto;max-height:560px}
+.code .ln{display:flex;white-space:pre}
+.code .ln .no{width:46px;text-align:right;padding-right:12px;color:#5d6880;user-select:none;flex-shrink:0;border-right:1px solid #222c40}
+.code .ln .tx{padding-left:12px;flex:1}
+.code .ln.hit{background:rgba(217,58,69,.22)}
+.code .ln.hit .no{color:#ff8d96;background:rgba(217,58,69,.35);font-weight:700}
+.code .ln.sec{background:rgba(255,179,92,.12)}
+.code .ln.sec .no{color:#ffc27a}
+.code .ln.add{background:rgba(19,128,90,.28)}.code .ln.add .no{color:#7ee2b9}
+.code .ln.del{background:rgba(217,58,69,.25);text-decoration:line-through;text-decoration-color:rgba(255,141,150,.5)}
+.code .kw{color:#ff9e64}.code .ty{color:#7fd6ff}.code .st{color:#b5e48c}.code .cm{color:#69758f;font-style:italic}.code .an{color:#e0a3ff}
+.code .flag{margin-left:10px;color:#ff8d96;font:600 11px "Segoe UI",sans-serif;background:rgba(217,58,69,.3);padding:0 6px;border-radius:5px}
+.compgrid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+.finding{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.finding.med{border-left-color:var(--warn)}.finding.low{border-left-color:#8a96ad}
+.finding .t{font-weight:700}
+.finding .m{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.diffwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timeline{position:relative;padding-left:20px}
+.timeline:before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl{position:relative;margin-bottom:12px}
+.tl:before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+.tl.src-audit:before{background:var(--violet);box-shadow:0 0 0 1px var(--violet)}
+.tl.src-git:before{background:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.tl.src-dep:before{background:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+/* graph */
+.graphwrap{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.gcanvas{background:radial-gradient(circle at 50% 45%,#1c2740 0%,#0e1422 70%);border-radius:14px;position:relative;overflow:hidden;height:600px;border:1px solid #0b0f19}
+.gcanvas svg{width:100%;height:100%}
+.gnode{cursor:pointer;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.gnode text{fill:#dfe6f5;font:600 11px "Segoe UI",sans-serif;pointer-events:none}
+.gnode .sub2{fill:#8f9ab0;font-weight:400;font-size:9.5px}
+.gedge{transition:all .7s cubic-bezier(.2,.8,.2,1),opacity .4s;fill:none}
+.gtools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:75%}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#dfe6f5;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.chip.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.chip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.glegend{position:absolute;left:12px;bottom:10px;color:#8f9ab0;font-size:11px}
+.gzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.impact li{margin-bottom:6px}
+/* CR doc */
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.doc h3{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;font-size:15px}
+.doc h3:first-of-type{border-top:0;padding-top:0}
+.doc table{margin:6px 0 10px;font-size:13px}
+.doc code,.mono{font-family:var(--mono);font-size:12px;background:var(--soft);padding:1px 5px;border-radius:4px}
+.doc pre{font:12px/1.55 var(--mono);background:#0f1522;color:#d7deeb;padding:10px 12px;border-radius:8px;overflow:auto}
+.evi{font:11.5px var(--mono);color:var(--teal)}
+.fm{font:12px var(--mono);background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:#4b5670}
+.chat{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfe}
+.msg{margin-bottom:8px}.msg b{font-size:12px}
+/* pipeline */
+.lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lane{background:#eef1f7;border-radius:12px;padding:8px;min-height:230px}
+.lane h4{margin:4px 6px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;justify-content:space-between}
+.lcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer;font-size:13px}
+.lcard:hover{border-color:#b8c3d8}
+.lcard.sel{outline:2px solid var(--blue)}
+.check{display:flex;gap:8px;align-items:flex-start;margin:5px 0}
+.check .ok{color:var(--sbx);font-weight:800}.check .no{color:var(--prod);font-weight:800}
+.steps{counter-reset:s}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step.done .n{background:var(--sbx);color:#fff}.step.cur .n{background:var(--brand);color:#fff}
+.hm td{text-align:center;font-weight:700;font-size:12px}
+.portcard{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.portcard:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,40,80,.12)}
+.portcard .hd{display:flex;justify-content:space-between;align-items:center}
+.ini{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff}
+.mini{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.mini b{display:block;color:var(--ink);font-size:16px}
+.budget{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:8px}
+.budget i{display:block;height:100%;background:var(--blue)}
+.toast{position:fixed;right:18px;bottom:18px;background:#1b2433;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.3);display:none;max-width:420px;z-index:99}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.45);display:none;align-items:center;justify-content:center;z-index:80}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:14px;max-width:720px;width:92%;max-height:86vh;overflow:auto;padding:18px 20px}
+.note{font-size:12px;color:var(--muted);background:#fafbfd;border:1px dashed #cdd5e3;border-radius:8px;padding:8px 10px}
+.split{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.compgrid,.graphwrap{grid-template-columns:1fr}.lanes{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="mock-ribbon">MOCK-UP / WIRE-FRAME — static, invented customers, orgs, objects, people and tickets. No real data, no network calls.</div>
+<div class="top">
+  <div class="logo" onclick="go({view:'portfolio'})"><div class="mark">⚒</div><div>Forge Orgsmith<small>Sales Cloud factory</small></div></div>
+  <div class="sel" id="custSel">
+    <button class="selbtn" onclick="toggleMenu('custMenu',event)"><span><span class="lbl">Customer</span><span class="val" id="custVal">All customers</span></span>▾</button>
+    <div class="menu" id="custMenu"></div>
+  </div>
+  <div class="sel" id="orgSel">
+    <button class="selbtn" onclick="toggleMenu('orgMenu',event)"><span><span class="lbl">Org</span><span class="val" id="orgVal">—</span></span>▾</button>
+    <div class="menu" id="orgMenu"></div>
+  </div>
+  <div class="toggle" id="envToggle">
+    <button id="tP" class="p" onclick="setEnv('production')">Production</button>
+    <button id="tS" class="s" onclick="setEnv('sandbox')">Sandbox</button>
+  </div>
+  <span class="envbadge" id="envBadge"></span>
+  <div class="spacer"></div>
+  <button class="tbtn" onclick="refreshMeta()" id="refreshBtn">⟳ Refresh metadata <span class="sub" id="refreshSub"></span></button>
+  <button class="tbtn" onclick="go({view:'pipeline'})">✓ Approvals <span class="pill">2</span></button>
+  <div class="avatar" title="Dana Ortiz (releaser)">DO</div>
+</div>
+<div class="progress"><i id="prog"></i></div>
+<div class="shell">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
+
+<script>
+/* ===================== Invented data ===================== */
+const CUSTOMERS = [
+ {id:'ngl',name:'Northgate Logistics',code:'NGL',color:'#2f6fde',high:7,drift:23,crs:3,budget:38,refreshed:'today 03:12',
+  jira:[{key:'NGLIMP',purpose:'implementation'},{key:'NGLSUP',purpose:'support'}],
+  orgs:[{id:'ngl-prod',alias:'NGL Production',kind:'production',api:'61.0',host:'login.salesforce.com',ref:'pg:creds/ngl-prod'},
+        {id:'ngl-uat',alias:'NGL-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/ngl-uat',refreshed:'2026-11-18'},
+        {id:'ngl-dev1',alias:'NGL-DEV1',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/ngl-dev1',refreshed:'2026-12-01'},
+        {id:'ngl-qa',alias:'NGL-QA',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'env:NGL QA',refreshed:'2026-10-27'}]},
+ {id:'bpe',name:'Bluepeak Energy',code:'BPE',color:'#13805a',high:4,drift:9,crs:1,budget:22,refreshed:'today 02:41',
+  jira:[{key:'BPEIMP',purpose:'implementation'},{key:'BPESD',purpose:'support'}],
+  orgs:[{id:'bpe-eu',alias:'BPE EU Production',kind:'production',api:'60.0',host:'login.salesforce.com',ref:'pg:creds/bpe-eu'},
+        {id:'bpe-na',alias:'BPE NA Production',kind:'production',api:'61.0',host:'login.salesforce.com',ref:'pg:creds/bpe-na'},
+        {id:'bpe-eu-uat',alias:'BPE-EU-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/bpe-eu-uat'},
+        {id:'bpe-na-dev',alias:'BPE-NA-DEV',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/bpe-na-dev'}]},
+ {id:'alt',name:'Altamira Retail',code:'ALT',color:'#7a4fd6',high:12,drift:41,crs:5,budget:71,refreshed:'today 04:05',
+  jira:[{key:'ALTPRJ',purpose:'implementation'},{key:'ALTSUP',purpose:'support'}],
+  orgs:[{id:'alt-prod',alias:'ALT Production',kind:'production',api:'59.0',host:'login.salesforce.com',ref:'pg:creds/alt-prod'},
+        {id:'alt-uat',alias:'ALT-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/alt-uat'}]},
+ {id:'kmf',name:'Kestrel Manufacturing',code:'KMF',color:'#138a8a',high:2,drift:4,crs:0,budget:9,refreshed:'yesterday 23:50',
+  jira:[{key:'KMFSUP',purpose:'support'}],
+  orgs:[{id:'kmf-prod',alias:'KMF Production',kind:'production',api:'61.0',host:'login.salesforce.com',ref:'pg:creds/kmf-prod'},
+        {id:'kmf-dev',alias:'KMF-DEV',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/kmf-dev'}]},
+ {id:'sol',name:'Solara Telecom',code:'SOL',color:'#e0662a',high:9,drift:17,crs:2,budget:54,refreshed:'today 01:58',
+  jira:[{key:'SOLIMP',purpose:'implementation'},{key:'SOLOPS',purpose:'support'}],
+  orgs:[{id:'sol-prod',alias:'SOL Production',kind:'production',api:'60.0',host:'login.salesforce.com',ref:'pg:creds/sol-prod'},
+        {id:'sol-uat',alias:'SOL-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/sol-uat'}]},
+ {id:'hbl',name:'Harborline Insurance',code:'HBL',color:'#b0466e',high:5,drift:12,crs:1,budget:31,refreshed:'today 03:40',
+  jira:[{key:'HBLSUP',purpose:'support'}],
+  orgs:[{id:'hbl-prod',alias:'HBL Production',kind:'production',api:'61.0',host:'login.salesforce.com',ref:'pg:creds/hbl-prod'},
+        {id:'hbl-uat',alias:'HBL-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/hbl-uat'}]},
+ {id:'vtm',name:'Vantor Media',code:'VTM',color:'#5a6b8c',high:1,drift:2,crs:0,budget:4,refreshed:'today 02:10',
+  jira:[{key:'VTMSUP',purpose:'support'}],
+  orgs:[{id:'vtm-prod',alias:'VTM Production',kind:'production',api:'62.0',host:'login.salesforce.com',ref:'pg:creds/vtm-prod'},
+        {id:'vtm-dev',alias:'VTM-DEV',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/vtm-dev'}]},
+ {id:'cbf',name:'Cobaltline Freight',code:'CBF',color:'#8a6d1e',high:6,drift:15,crs:2,budget:44,refreshed:'today 04:31',
+  jira:[{key:'CBFIMP',purpose:'implementation'},{key:'CBFSUP',purpose:'support'}],
+  orgs:[{id:'cbf-prod',alias:'CBF Production',kind:'production',api:'60.0',host:'login.salesforce.com',ref:'pg:creds/cbf-prod'},
+        {id:'cbf-uat',alias:'CBF-UAT',kind:'sandbox',api:'62.0',host:'test.salesforce.com',ref:'pg:creds/cbf-uat'}]},
+];
+
+const TYPES = [
+ {id:'obj',name:'Objects',c:412,col:'#4f8ff7',kids:[['Account',96],['Opportunity',143],['Quote',71],['Work_Order__c',58],['Discount_Approval__c',22],['Contract_Renewal__c',34]]},
+ {id:'apex',name:'Apex Classes',c:286,col:'#ff9e64'},
+ {id:'trg',name:'Apex Triggers',c:31,col:'#ffcf5c'},
+ {id:'flow',name:'Flows',c:118,col:'#b388ff'},
+ {id:'vr',name:'Validation Rules',c:204,col:'#ff6b81'},
+ {id:'lay',name:'Layouts & Pages',c:377,col:'#5fd4c4'},
+ {id:'perm',name:'Permission Sets',c:96,col:'#9be15d'},
+ {id:'prof',name:'Profiles',c:41,col:'#9be15d'},
+ {id:'job',name:'Scheduled Jobs',c:12,col:'#e9e9e9'},
+ {id:'lwc',name:'Lightning Components',c:44,col:'#7fd6ff'},
+ {id:'cmdt',name:'Custom Metadata',c:63,col:'#c0c8d8'},
+];
+
+const COMPONENTS = {
+ apex:[
+  {n:'OpportunityTriggerHandler',rev:14,who:'Mika Laine',when:'2026-11-29',f:3,t:['NGLSUP-311','NGLIMP-1423'],api:'58.0',lines:412},
+  {n:'QuoteLineCalculator',rev:21,who:'Jonas Berg',when:'2026-12-04',f:4,t:['NGLIMP-1502'],api:'61.0',lines:688},
+  {n:'DiscountApprovalService',rev:9,who:'Ana Ruiz',when:'2026-11-12',f:2,t:['NGLIMP-1388'],api:'60.0',lines:301},
+  {n:'AccountTerritorySync',rev:11,who:'Tom Okafor',when:'2026-10-30',f:0,t:['NGLSUP-290'],api:'61.0',lines:254},
+  {n:'WorkOrderScheduler',rev:6,who:'Dana Ortiz',when:'2026-09-18',f:1,t:[],api:'55.0',lines:118},
+  {n:'ContractRenewalBatch',rev:5,who:'Mika Laine',when:'2026-08-02',f:1,t:['NGLSUP-244'],api:'57.0',lines:203},
+  {n:'LeadRoutingController',rev:3,who:'integration user',when:'2026-06-21',f:0,t:[],api:'62.0',lines:96},
+  {n:'PricebookSyncQueueable',rev:8,who:'Jonas Berg',when:'2026-11-03',f:2,t:['NGLIMP-1450'],api:'59.0',lines:172},
+ ],
+ flow:[
+  {n:'Quote_After_Update',rev:12,who:'Ana Ruiz',when:'2026-11-12',f:2,t:['NGLIMP-1388']},
+  {n:'Opportunity_Stage_Guidance',rev:7,who:'Tom Okafor',when:'2026-10-02',f:1,t:[]},
+  {n:'Work_Order_Dispatch',rev:15,who:'Dana Ortiz',when:'2026-12-02',f:3,t:['NGLSUP-318']},
+  {n:'Contract_Renewal_Reminder',rev:4,who:'Mika Laine',when:'2026-07-14',f:0,t:[]},
+ ],
+ vr:[
+  {n:'Quote.Lock_Discount_After_Approval',rev:3,who:'Ana Ruiz',when:'2026-05-09',f:1,t:['NGLIMP-1201']},
+  {n:'Opportunity.Close_Date_Not_Past',rev:2,who:'Tom Okafor',when:'2025-11-20',f:1,t:[]},
+  {n:'Work_Order__c.Require_Site_Contact',rev:5,who:'Dana Ortiz',when:'2026-09-30',f:0,t:['NGLSUP-301']},
+ ],
+};
+COMPONENTS.trg=[{n:'OpportunityTrigger',rev:6,who:'Mika Laine',when:'2026-11-29',f:1,t:['NGLSUP-311']},{n:'OpportunityAudit',rev:2,who:'integration user',when:'2024-03-11',f:1,t:[]},{n:'QuoteTrigger',rev:9,who:'Jonas Berg',when:'2026-12-04',f:0,t:['NGLIMP-1502']}];
+
+const CODE = [
+ ['cm','/**'],['cm',' * Handles Opportunity trigger events. Owner: Sales Ops platform team.'],['cm',' */'],
+ ['','<kw>public with sharing class</kw> <ty>OpportunityTriggerHandler</ty> {'],
+ ['',''],
+ ['','    <kw>private static final</kw> <ty>Id</ty> STRATEGIC_RT = <st>\'0124x000000AbCdAAK\'</st>;'],
+ ['',''],
+ ['','    <kw>public static void</kw> afterUpdate(<ty>List</ty>&lt;<ty>Opportunity</ty>&gt; newList, <ty>Map</ty>&lt;<ty>Id</ty>, <ty>Opportunity</ty>&gt; oldMap) {'],
+ ['','        <ty>List</ty>&lt;<ty>Task</ty>&gt; followUps = <kw>new</kw> <ty>List</ty>&lt;<ty>Task</ty>&gt;();'],
+ ['','        <kw>for</kw> (<ty>Opportunity</ty> opp : newList) {'],
+ ['','            <ty>Opportunity</ty> before = oldMap.get(opp.Id);'],
+ ['','            <kw>if</kw> (opp.StageName != before.StageName &amp;&amp; opp.RecordTypeId == STRATEGIC_RT) {'],
+ ['','                <ty>Account</ty> acc = [<kw>SELECT</kw> Id, OwnerId, Customer_Tier__c'],
+ ['','                               <kw>FROM</kw> Account <kw>WHERE</kw> Id = :opp.AccountId];'],
+ ['','                <kw>if</kw> (acc.Customer_Tier__c == <st>\'Platinum\'</st>) {'],
+ ['','                    <ty>Discount_Approval__c</ty> da = [<kw>SELECT</kw> Id, Status__c <kw>FROM</kw> Discount_Approval__c'],
+ ['','                                              <kw>WHERE</kw> Opportunity__c = :opp.Id <kw>LIMIT</kw> 1];'],
+ ['','                    da.Status__c = <st>\'Re-review\'</st>;'],
+ ['','                    <kw>update</kw> da;'],
+ ['','                }'],
+ ['','                followUps.add(<kw>new</kw> <ty>Task</ty>(WhatId = opp.Id, OwnerId = acc.OwnerId,'],
+ ['','                    Subject = <st>\'Stage changed: review pricing\'</st>));'],
+ ['','            }'],
+ ['','        }'],
+ ['','        <kw>insert</kw> followUps;'],
+ ['','    }'],
+ ['',''],
+ ['','    <kw>public static void</kw> beforeUpdate(<ty>List</ty>&lt;<ty>Opportunity</ty>&gt; newList) {'],
+ ['','        <kw>for</kw> (<ty>Opportunity</ty> opp : newList) {'],
+ ['','            <kw>try</kw> {'],
+ ['','                opp.Next_Review_Date__c = <ty>Date</ty>.today().addDays(14);'],
+ ['','            } <kw>catch</kw> (<ty>Exception</ty> e) {'],
+ ['','            }'],
+ ['','        }'],
+ ['','    }'],
+ ['','}'],
+];
+const HITS = {6:{id:'APX-003',sev:'High'},13:{id:'APX-001',sev:'High'},14:{id:'APX-001',sev:'High'},16:{id:'APX-001',sev:'High'},17:{id:'APX-001',sev:'High'},19:{id:'APX-002',sev:'High'},32:{id:'APX-005',sev:'Medium'},33:{id:'APX-005',sev:'Medium'}};
+const SECTION = [10,24];
+
+const FINDINGS = [
+ {id:'APX-001',sev:'High',lines:'13–17',title:'SOQL inside a loop',src:'rule',msg:'Two queries run once per Opportunity in the trigger batch. A data load of 200 records issues up to 400 queries and hits the 100-query limit.',fix:'Collect Account and Discount_Approval__c ids first, query once with IN, read from maps inside the loop.'},
+ {id:'APX-002',sev:'High',lines:'19',title:'DML inside a loop',src:'rule',msg:'update da runs per record; 150 DML statements per transaction is the limit.',fix:'Add records to a list and update once after the loop.'},
+ {id:'APX-003',sev:'High',lines:'6',title:'Hard-coded record type id',src:'rule',msg:'Record type ids differ between production and sandboxes refreshed at other times; this breaks after a refresh or in a new sandbox.',fix:'Resolve by DeveloperName via Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().'},
+ {id:'APX-005',sev:'Medium',lines:'32–33',title:'Exception swallowed',src:'rule',msg:'Empty catch hides failures; users get no message and nothing is logged.',fix:'Remove the try/catch (the assignment cannot fail) or log through the org\'s logger.'},
+ {id:'LLM-1',sev:'Medium',lines:'10–24',title:'Section: stage-change handling mixes three concerns',src:'model',msg:'Follow-up task creation, approval re-review and tier checks are interleaved. Split into a selector + a service so the approval part can be reused by Quote_After_Update, which does the same re-review.',fix:'Proposed rewrite moves re-review into DiscountApprovalService.markForReReview(Set<Id>).'},
+];
+
+const REWRITE_OLD = [6,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25];
+const REWRITE_NEW = [
+ ['add','    <kw>private static final</kw> <ty>Id</ty> STRATEGIC_RT = <ty>Schema</ty>.SObjectType.Opportunity'],
+ ['add','        .getRecordTypeInfosByDeveloperName().get(<st>\'Strategic\'</st>).getRecordTypeId();'],
+ ['',''],
+ ['','    <kw>public static void</kw> afterUpdate(<ty>List</ty>&lt;<ty>Opportunity</ty>&gt; newList, <ty>Map</ty>&lt;<ty>Id</ty>, <ty>Opportunity</ty>&gt; oldMap) {'],
+ ['add','        <ty>List</ty>&lt;<ty>Opportunity</ty>&gt; changed = <kw>new</kw> <ty>List</ty>&lt;<ty>Opportunity</ty>&gt;();'],
+ ['add','        <ty>Set</ty>&lt;<ty>Id</ty>&gt; accIds = <kw>new</kw> <ty>Set</ty>&lt;<ty>Id</ty>&gt;();'],
+ ['add','        <kw>for</kw> (<ty>Opportunity</ty> opp : newList) {'],
+ ['add','            <kw>if</kw> (opp.StageName != oldMap.get(opp.Id).StageName &amp;&amp; opp.RecordTypeId == STRATEGIC_RT) {'],
+ ['add','                changed.add(opp); accIds.add(opp.AccountId);'],
+ ['add','            }'],
+ ['add','        }'],
+ ['add','        <kw>if</kw> (changed.isEmpty()) <kw>return</kw>;'],
+ ['add','        <ty>Map</ty>&lt;<ty>Id</ty>, <ty>Account</ty>&gt; accs = <kw>new</kw> <ty>Map</ty>&lt;<ty>Id</ty>, <ty>Account</ty>&gt;('],
+ ['add','            [<kw>SELECT</kw> Id, OwnerId, Customer_Tier__c <kw>FROM</kw> Account <kw>WHERE</kw> Id <kw>IN</kw> :accIds]);'],
+ ['add','        <ty>Set</ty>&lt;<ty>Id</ty>&gt; reReview = <kw>new</kw> <ty>Set</ty>&lt;<ty>Id</ty>&gt;();'],
+ ['add','        <ty>List</ty>&lt;<ty>Task</ty>&gt; followUps = <kw>new</kw> <ty>List</ty>&lt;<ty>Task</ty>&gt;();'],
+ ['add','        <kw>for</kw> (<ty>Opportunity</ty> opp : changed) {'],
+ ['add','            <ty>Account</ty> acc = accs.get(opp.AccountId);'],
+ ['add','            <kw>if</kw> (acc.Customer_Tier__c == <st>\'Platinum\'</st>) reReview.add(opp.Id);'],
+ ['add','            followUps.add(<kw>new</kw> <ty>Task</ty>(WhatId = opp.Id, OwnerId = acc.OwnerId,'],
+ ['add','                Subject = <st>\'Stage changed: review pricing\'</st>));'],
+ ['add','        }'],
+ ['add','        <ty>DiscountApprovalService</ty>.markForReReview(reReview);   <cm>// one query + one DML</cm>'],
+ ['','        <kw>insert</kw> followUps;'],
+ ['','    }'],
+];
+
+const HISTORY = [
+ {v:14,d:'2026-11-29 16:02',who:'Mika Laine',src:'snapshot',txt:'Added Platinum re-review branch (+11 / −2)',t:['NGLSUP-311']},
+ {v:13,d:'2026-11-29 15:40',who:'Mika Laine',src:'audit',txt:'SetupAuditTrail: "Changed Apex Class OpportunityTriggerHandler"',t:[]},
+ {v:13,d:'2026-10-14 09:12',who:'Jonas Berg',src:'git',txt:'git a4c91e2 "NGLIMP-1423 strategic stage follow-ups"',t:['NGLIMP-1423']},
+ {v:12,d:'2026-09-02 11:30',who:'Orgsmith (CS-018)',src:'dep',txt:'Deployed to NGL-DEV1 by change set CS-018, approved by Dana Ortiz',t:['NGLIMP-1401']},
+ {v:11,d:'2026-07-21 18:44',who:'Ana Ruiz',src:'snapshot',txt:'Next_Review_Date__c defaulting added (+8 / −0)',t:[]},
+ {v:10,d:'2026-05-03 10:05',who:'Tom Okafor',src:'git',txt:'git 19bd03f "NGLSUP-201 fix null owner"',t:['NGLSUP-201']},
+];
+
+/* graph: nodes + edges (from uses to) */
+const GN = [
+ {id:'f1',l:'Quote.Discount__c',t:'Field',k:'obj'},
+ {id:'f2',l:'Account.Customer_Tier__c',t:'Field',k:'obj'},
+ {id:'f3',l:'Quote.Approval_Status__c',t:'Field',k:'obj'},
+ {id:'o1',l:'Discount_Approval__c',t:'Object',k:'obj'},
+ {id:'a1',l:'OpportunityTriggerHandler',t:'Apex',k:'apex',bad:true},
+ {id:'a2',l:'QuoteLineCalculator',t:'Apex',k:'apex',bad:true},
+ {id:'a3',l:'DiscountApprovalService',t:'Apex',k:'apex'},
+ {id:'a4',l:'PricebookSyncQueueable',t:'Apex',k:'apex'},
+ {id:'tr1',l:'QuoteTrigger',t:'Trigger',k:'trg'},
+ {id:'tr2',l:'OpportunityTrigger',t:'Trigger',k:'trg'},
+ {id:'fl1',l:'Quote_After_Update',t:'Flow',k:'flow',bad:true},
+ {id:'fl2',l:'Opportunity_Stage_Guidance',t:'Flow',k:'flow'},
+ {id:'v1',l:'Lock_Discount_After_Approval',t:'Validation rule',k:'vr'},
+ {id:'v2',l:'Max_Discount_By_Tier',t:'Validation rule',k:'vr'},
+ {id:'ly1',l:'Quote Layout – Sales',t:'Layout',k:'lay'},
+ {id:'ly2',l:'Quote Record Page',t:'Lightning page',k:'lay'},
+ {id:'ps1',l:'Sales_Rep_Core',t:'Permission set',k:'perm'},
+ {id:'ps2',l:'Pricing_Desk',t:'Permission set',k:'perm'},
+ {id:'j1',l:'Nightly Pricebook Sync',t:'Scheduled job',k:'job'},
+ {id:'lw1',l:'discountSlider',t:'LWC',k:'lwc'},
+ {id:'cm1',l:'Discount_Threshold__mdt',t:'Custom metadata',k:'cmdt'},
+];
+const GE = [
+ ['a2','f1','writes'],['a3','f1','reads'],['a3','f3','writes'],['a3','o1','writes'],['tr1','a2','calls'],['fl1','f1','reads'],['fl1','f3','writes'],['fl1','a3','calls'],
+ ['v1','f1','filters'],['v1','f3','filters'],['v2','f1','filters'],['v2','f2','filters'],['ly1','f1','displays'],['ly2','lw1','contains'],['lw1','f1','writes'],
+ ['ps1','f1','grants'],['ps2','f1','grants'],['ps2','f3','grants'],['a1','f2','reads'],['a1','o1','writes'],['tr2','a1','calls'],['fl2','f2','reads'],
+ ['a4','f1','reads'],['j1','a4','schedules'],['a2','cm1','reads'],['v2','cm1','reads'],['a1','a3','calls'],
+];
+const KCOL = {obj:'#4f8ff7',apex:'#ff9e64',trg:'#ffcf5c',flow:'#b388ff',vr:'#ff6b81',lay:'#5fd4c4',perm:'#9be15d',job:'#e9e9e9',lwc:'#7fd6ff',cmdt:'#c0c8d8'};
+const KNAME = {obj:'Objects & fields',apex:'Apex',trg:'Triggers',flow:'Flows',vr:'Validation rules',lay:'Layouts',perm:'Permissions',job:'Jobs',lwc:'LWC',cmdt:'Custom metadata'};
+
+/* ===================== State & routing ===================== */
+const S = {view:'portfolio',cust:null,org:null,type:'apex',comp:null,ctab:'source',focus:'f1',dir:'up',depth:3,hidden:{},cr:'CR-0142',cs:'CS-031',drift:'ngl-uat'};
+function cust(){return CUSTOMERS.find(c=>c.id===S.cust)}
+function org(){const c=cust();return c&&c.orgs.find(o=>o.id===S.org)}
+function isProd(){const o=org();return o&&o.kind==='production'}
+function go(p){Object.assign(S,p);if(S.view!=='portfolio'&&!S.cust){S.cust='ngl';S.org='ngl-prod'}render();document.getElementById('main').scrollTop=0}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function toast(t){const e=document.getElementById('toast');e.innerHTML=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3600)}
+function openModal(h){document.getElementById('modalBox').innerHTML=h;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+/* ===================== Top bar ===================== */
+function toggleMenu(id,ev){ev.stopPropagation();document.querySelectorAll('.menu').forEach(m=>{if(m.id!==id)m.classList.remove('open')});const m=document.getElementById(id);m.classList.toggle('open');if(id==='custMenu')renderCustMenu('');if(id==='orgMenu')renderOrgMenu()}
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open')));
+function renderCustMenu(q){
+  const m=document.getElementById('custMenu');
+  const list=CUSTOMERS.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.code.toLowerCase().includes(q.toLowerCase()));
+  m.innerHTML=`<input placeholder="Search 86 customers…" value="${esc(q)}" onclick="event.stopPropagation()" oninput="renderCustMenu(this.value);this.focus();this.setSelectionRange(this.value.length,this.value.length)"><div class="grp">Favourites & recent</div>`+
+   list.map(c=>`<div class="it" onclick="pickCust('${c.id}')"><span><b>${c.name}</b> <small>${c.code}</small></span><small>${c.orgs.filter(o=>o.kind==='production').length} prod · ${c.orgs.filter(o=>o.kind==='sandbox').length} sbx</small></div>`).join('')+
+   `<div class="grp">…and 78 more customers (mock shows 8)</div>`;
+  const i=m.querySelector('input');if(q){i.focus()}
+}
+function renderOrgMenu(){
+  const m=document.getElementById('orgMenu');const c=cust();
+  if(!c){m.innerHTML='<div class="it"><small>Pick a customer first</small></div>';return}
+  const p=c.orgs.filter(o=>o.kind==='production'),s=c.orgs.filter(o=>o.kind==='sandbox');
+  m.innerHTML=`<div class="grp">Production — read-only</div>`+p.map(o=>`<div class="it" onclick="pickOrg('${o.id}')"><span>🔒 <b>${o.alias}</b></span><small>${o.host} · API ${o.api}</small></div>`).join('')+
+   `<div class="grp">Sandboxes — changes allowed after approval</div>`+s.map(o=>`<div class="it" onclick="pickOrg('${o.id}')"><span>🧪 <b>${o.alias}</b></span><small>${o.host}${o.refreshed?' · refreshed '+o.refreshed:''}</small></div>`).join('');
+}
+function pickCust(id){S.cust=id;S.org=cust().orgs[0].id;S.comp=null;if(S.view==='portfolio')S.view='overview';document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));toast(`Switched to <b>${cust().name}</b> — every screen now shows <b>${org().alias}</b>.`);render()}
+function pickOrg(id){S.org=id;document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));if(S.view==='portfolio')S.view='overview';render()}
+function setEnv(k){const c=cust();if(!c){toast('Pick a customer first.');return}const o=c.orgs.find(o=>o.kind===k);S.org=o.id;if(S.view==='portfolio')S.view='overview';render()}
+function refreshMeta(){
+  if(!org()){toast('Pick a customer and org first.');return}
+  const p=document.getElementById('prog');let w=0;const steps=['listMetadata: 46 types','delta: 37 new/changed of 14,902','retrieve: 1 package (37 files)','normalise + hash','dependencies: 212 edges updated','rules: 3 new findings'];let i=0;
+  document.getElementById('refreshSub').textContent='running…';
+  const t=setInterval(()=>{w+=100/steps.length;p.style.width=w+'%';toast('Incremental refresh of <b>'+org().alias+'</b> — '+steps[i]);i++;if(i>=steps.length){clearInterval(t);setTimeout(()=>{p.style.width='0';document.getElementById('refreshSub').textContent='just now · API 2.1%';toast('Refresh finished: 37 components versioned, 286 API calls (2.1% of daily allocation).')},600)}},650);
+}
+function renderTop(){
+  const c=cust(),o=org();
+  document.getElementById('custVal').textContent=c?c.name:'All customers';
+  document.getElementById('orgVal').textContent=o?o.alias:'—';
+  const tp=document.getElementById('tP'),ts=document.getElementById('tS'),b=document.getElementById('envBadge');
+  tp.classList.toggle('on',!!o&&o.kind==='production');ts.classList.toggle('on',!!o&&o.kind==='sandbox');
+  if(!o){b.style.display='none'}else{b.style.display='';b.className='envbadge '+(o.kind==='production'?'p':'s');b.textContent=o.kind==='production'?'🔒 PRODUCTION · READ-ONLY':'🧪 SANDBOX · CHANGES ALLOWED'}
+  document.getElementById('refreshSub').textContent=o?(c.refreshed+' · API 1.4%'):'';
+}
+
+/* ===================== Side nav ===================== */
+function renderSide(){
+  const o=org(),c=cust();
+  const items=[['portfolio','◎','Portfolio'],['overview','▦','Org overview'],['explorer','☰','Explorer'],['graph','✶','Dependency graph'],['findings','⚑','Findings',c?c.high:''],['drift','⇄','Drift'],['cr','✎','Change requests',c?c.crs:''],['history','⏱','History & tickets'],['pipeline','⇪','Pipeline & approvals','2'],['settings','⚙','Settings']];
+  document.getElementById('side').innerHTML=`<div class="sec">Workspace</div>`+items.map(([v,ic,l,n])=>`<div class="navi ${S.view===v||(v==='explorer'&&S.view==='component')?'on':''}" onclick="go({view:'${v}'})"><span class="ic">${ic}</span>${l}${n?`<span class="cnt">${n}</span>`:''}</div>`).join('')+
+  (o?`<div class="orgcard"><div style="color:#8f9ab0">Current org</div><b>${o.alias}</b><div>${o.kind==='production'?'🔒 production':'🧪 sandbox'} · API ${o.api}</div><div style="color:#8f9ab0;margin-top:4px">login: ${o.host}</div><div style="color:#8f9ab0">creds: <span class="mono" style="background:none;color:#c9d2e3">${o.ref}</span></div></div>`:'')+
+  `<div class="orgcard" style="color:#8f9ab0">Model budget (${c?c.code:'all'}) <div class="budget"><i style="width:${c?c.budget:41}%"></i></div><div style="margin-top:4px">${c?c.budget:41}% of monthly limit used</div></div>`;
+}
+
+/* ===================== Views ===================== */
+function bannerHtml(){
+  const o=org();if(!o)return'';
+  return o.kind==='production'
+   ?`<div class="banner p">🔒 Production is read-only. Orgsmith can read metadata here but has no code path that writes to it. To change something, switch to a sandbox.</div>`
+   :`<div class="banner s">🧪 Sandbox <b>${o.alias}</b> — verified <span class="mono">IsSandbox = true</span> at last connection. Changes still need a releaser's approval.</div>`;
+}
+function writeBtn(label,act,cls='pri'){return isProd()?`<button class="btn" disabled title="Production is read-only">${label}</button> <span class="lock">🔒 production</span>`:`<button class="btn ${cls}" onclick="${act}">${label}</button>`}
+
+function vPortfolio(){
+  const tot=CUSTOMERS.reduce((a,c)=>a+c.orgs.length,0);
+  return `<div class="split"><div><h1>Portfolio</h1><div class="sub">86 customers · 134 production orgs · 412 sandboxes · nightly refresh 02:00–05:00</div></div>
+  <div class="row"><input placeholder="Filter customers…" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px"> <button class="btn">Only my customers</button></div></div>
+  <div class="grid g4" style="margin:14px 0">
+   <div class="card kpi"><div class="n">546</div><div class="l">Orgs tracked (mock lists ${tot})</div></div>
+   <div class="card kpi"><div class="n" style="color:var(--red)">213</div><div class="l">Open high-severity findings</div></div>
+   <div class="card kpi"><div class="n">1,842</div><div class="l">Prod ↔ sandbox drift items</div></div>
+   <div class="card kpi"><div class="n">38</div><div class="l">Open change requests · 2 approvals waiting</div></div>
+  </div>
+  <div class="grid g4">`+CUSTOMERS.map(c=>`<div class="card portcard" onclick="pickCust('${c.id}')">
+    <div class="hd"><div class="row" style="gap:10px;align-items:center"><div class="ini" style="background:${c.color}">${c.code}</div><div><b>${c.name}</b><div class="sub" style="font-size:12px">refreshed ${c.refreshed}</div></div></div></div>
+    <div class="mini"><div><b>${c.orgs.filter(o=>o.kind==='production').length}</b>prod</div><div><b>${c.orgs.filter(o=>o.kind==='sandbox').length}</b>sandbox</div><div><b style="color:var(--red)">${c.high}</b>high</div><div><b>${c.drift}</b>drift</div><div><b>${c.crs}</b>CRs</div></div>
+    <div class="budget"><i style="width:${c.budget}%;background:${c.budget>65?'var(--warn)':'var(--blue)'}"></i></div><div class="sub" style="font-size:11px;margin-top:3px">model budget ${c.budget}% · JIRA ${c.jira.map(j=>j.key).join(', ')}</div>
+  </div>`).join('')+`</div>
+  <h3>Findings heat-map by category (top customers)</h3>
+  <div class="card"><table class="hm"><tr><th style="text-align:left">Customer</th><th>Performance</th><th>Security</th><th>Reliability</th><th>Limits</th><th>Retired automation</th><th>API version</th></tr>`+
+  CUSTOMERS.slice(0,6).map((c,i)=>{const v=[[9,3,4,2,6,11],[2,1,3,0,2,4],[14,6,8,5,9,19],[1,0,1,0,1,2],[7,4,5,3,8,10],[4,2,3,1,3,6]][i];return `<tr><td style="text-align:left">${c.name}</td>`+v.map(x=>`<td style="background:rgba(217,58,69,${Math.min(.08+x/22,.8)});color:${x>10?'#fff':'#5a1a20'}">${x}</td>`).join('')+'</tr>'}).join('')+`</table></div>`;
+}
+
+function vOverview(){
+  const c=cust(),o=org(),prod=c.orgs.find(x=>x.kind==='production');
+  return bannerHtml()+`<div class="split"><div><h1>${o.alias}</h1><div class="sub">${c.name} · ${o.kind} · API ${o.api} · login host ${o.host}${o.kind==='sandbox'?' · parent '+prod.alias:''}</div></div>
+  <div class="row"><button class="btn" onclick="go({view:'explorer'})">Open explorer</button><button class="btn" onclick="go({view:'drift'})">Compare with ${o.kind==='production'?'sandbox':'production'}</button></div></div>
+  <div class="grid g4" style="margin:14px 0">
+   <div class="card kpi"><div class="n">14,902</div><div class="l">Components · 46 metadata types</div></div>
+   <div class="card kpi"><div class="n" style="color:var(--red)">${c.high}</div><div class="l">High findings open (31 total)</div></div>
+   <div class="card kpi"><div class="n">37</div><div class="l">Components changed in last refresh</div></div>
+   <div class="card kpi"><div class="n">${c.drift}</div><div class="l">Drift items vs ${o.kind==='production'?'NGL-UAT':'production'}</div></div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><h2>Metadata by type</h2><table>${TYPES.map(t=>`<tr class="click" onclick="go({view:'explorer',type:'${t.id}'})"><td><span class="tn" style="padding:0"><span class="dot" style="background:${t.col}"></span>${t.name}</span></td><td style="text-align:right">${t.c}</td><td style="width:45%"><span class="rev"><span class="bar" style="width:${t.c/4}px;background:${t.col}"></span></span></td></tr>`).join('')}</table></div>
+   <div class="card"><h2>Recent changes</h2><div class="timeline">${HISTORY.slice(0,4).map(h=>`<div class="tl src-${h.src}"><b>OpportunityTriggerHandler</b> <span class="tag">${h.src}</span><div class="sub" style="font-size:12px">${h.d} · ${h.who}</div><div>${h.txt} ${h.t.map(t=>`<span class="tag blue">${t}</span>`).join(' ')}</div></div>`).join('')}
+   <div class="tl"><b>Quote.Lock_Discount_After_Approval</b> <span class="tag">snapshot</span><div class="sub" style="font-size:12px">2026-12-04 · Jonas Berg</div><div>Formula changed (+1 / −1) <span class="tag blue">NGLIMP-1502</span></div></div></div>
+   <h3>JIRA projects linked to ${c.name}</h3>${c.jira.map(j=>`<span class="tag ${j.purpose==='implementation'?'violet':'amber'}">${j.key} · ${j.purpose}</span> `).join('')} <span class="sub" style="font-size:12px">(JIRA Data Center adapter)</span></div>
+  </div>`;
+}
+
+function vExplorer(){
+  const comps=COMPONENTS[S.type]||[];const t=TYPES.find(x=>x.id===S.type);
+  const tree=TYPES.map(x=>`<div class="tn ${S.type===x.id?'on':''}" onclick="go({view:'explorer',type:'${x.id}'})"><span class="car">${x.kids?'▾':'▸'}</span><span class="dot" style="background:${x.col}"></span>${x.name}<span class="c">${x.c}</span></div>`+(x.kids&&S.type==='obj'?x.kids.map(k=>`<div class="tn child"><span class="car">▸</span>${k[0]}<span class="c">${k[1]} fields</span></div>`).join(''):'')).join('');
+  const rows=comps.length?comps.map(c=>`<tr class="click" onclick="openComp('${c.n}')"><td><b>${c.n}</b>${c.api?`<div class="sub" style="font-size:11px">API ${c.api} · ${c.lines} lines</div>`:''}</td>
+    <td><span class="rev" title="${c.rev} distinct versions (snapshots + git + deployments)">${c.rev}<span class="bar" style="width:${c.rev*4}px"></span></span></td>
+    <td>${c.when}<div class="sub" style="font-size:12px">${c.who}</div></td>
+    <td>${c.f?`<span class="tag red">⚑ ${c.f}</span>`:'<span class="tag green">clean</span>'}</td>
+    <td>${c.t.map(k=>`<span class="tag blue">${k}</span>`).join(' ')||'<span class="sub">—</span>'}</td></tr>`).join('')
+    :`<tr><td colspan="5" class="sub">Mock data is shown for Apex Classes, Apex Triggers, Flows and Validation Rules. Pick one of those in the tree.</td></tr>`;
+  return bannerHtml()+`<div class="split"><div><h1>Explorer</h1><div class="sub">${org().alias} · ${t.name} (${t.c}) · revision count = distinct versions seen by Orgsmith, git and deployments</div></div>
+  <div class="row"><input placeholder="Search components (Ctrl+K)" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:260px"><button class="btn">Only with findings</button><button class="btn">Changed last 30 days</button></div></div>
+  <div class="explorer" style="margin-top:12px"><div class="tree"><input placeholder="Filter tree…">${tree}</div>
+  <div class="card" style="padding:0;overflow:auto"><table><tr><th>Component</th><th>Revisions</th><th>Last changed</th><th>Findings</th><th>Tickets</th></tr>${rows}</table></div></div>`;
+}
+function openComp(n){S.comp=n;S.ctab=n==='OpportunityTriggerHandler'?'source':'source';go({view:'component'})}
+
+function codeHtml(mode){
+  return `<div class="code">`+CODE.map((l,i)=>{const no=i+1;const h=HITS[no];const inSec=no>=SECTION[0]&&no<=SECTION[1];
+    const cls=h?'hit':(inSec&&mode==='sec'?'sec':'');
+    let tx=l[0]==='cm'?`<span class="cm">${l[1]}</span>`:l[1].replace(/<kw>/g,'<span class="kw">').replace(/<\/kw>/g,'</span>').replace(/<ty>/g,'<span class="ty">').replace(/<\/ty>/g,'</span>').replace(/<st>/g,'<span class="st">').replace(/<\/st>/g,'</span>').replace(/<cm>/g,'<span class="cm">').replace(/<\/cm>/g,'</span>');
+    return `<div class="ln ${cls}" ${h?`title="${h.id} · ${h.sev}" onclick="toast('<b>${h.id}</b> on line ${no}: '+FINDINGS.find(f=>f.id==='${h.id}').title)" style="cursor:pointer"`:''}><span class="no">${no}</span><span class="tx">${tx||' '}${h&&(no===6||no===13||no===19||no===32)?`<span class="flag">⚑ ${h.id}</span>`:''}</span></div>`}).join('')+`</div>`;
+}
+function fmt(s){return s.replace(/<kw>/g,'<span class="kw">').replace(/<\/kw>/g,'</span>').replace(/<ty>/g,'<span class="ty">').replace(/<\/ty>/g,'</span>').replace(/<st>/g,'<span class="st">').replace(/<\/st>/g,'</span>').replace(/<cm>/g,'<span class="cm">').replace(/<\/cm>/g,'</span>')}
+
+function vComponent(){
+  const n=S.comp||'OpportunityTriggerHandler';const all=[].concat(...Object.values(COMPONENTS));const c=all.find(x=>x.n===n)||all[0];
+  const real=n==='OpportunityTriggerHandler';
+  const tabs=[['source','Source'],['findings',`Findings (${real?FINDINGS.length:c.f})`],['rewrite','Proposed rewrite'],['history',`History (${c.rev})`],['deps','Dependencies']];
+  let body='';
+  if(!real){body=`<div class="note">The mock-up shows full detail for <b>OpportunityTriggerHandler</b>. <a href="#" onclick="openComp('OpportunityTriggerHandler');return false">Open it</a> to see highlighted findings, a proposed rewrite, history and dependencies.</div>`}
+  else if(S.ctab==='source'){
+    body=`<div class="compgrid"><div>${codeHtml('sec')}<div class="sub" style="font-size:12px;margin-top:6px"><span class="tag red">red lines</span> rule findings · <span class="tag amber">amber section</span> model finding (lines 10–24) · click a red line for details</div></div>
+    <div>${FINDINGS.map(findingCard).join('')}</div></div>`;
+  } else if(S.ctab==='findings'){
+    body=`<div class="card" style="padding:0"><table><tr><th>Rule</th><th>Severity</th><th>Lines</th><th>Finding</th><th>Source</th><th>Feedback</th></tr>${FINDINGS.map(f=>`<tr><td class="mono">${f.id}</td><td><span class="tag ${f.sev==='High'?'red':'amber'}">${f.sev}</span></td><td>${f.lines}</td><td><b>${f.title}</b><div class="sub" style="font-size:12px">${f.msg}</div></td><td><span class="tag ${f.src==='model'?'violet':''}">${f.src}</span></td><td><button class="btn" onclick="toast('Marked useful')">👍</button> <button class="btn" onclick="toast('Marked false positive for this org — reason required in the product')">✗</button></td></tr>`).join('')}</table></div>
+    <div class="note" style="margin-top:10px">Rule findings are free and run on every refresh. The model finding was produced on request (cost USD 0.04, cached by content hash: re-opening costs nothing until the class changes).</div>`;
+  } else if(S.ctab==='rewrite'){
+    const oldLines=CODE.map((l,i)=>[i+1,l]).filter(([no])=>REWRITE_OLD.includes(no));
+    body=`<div class="split"><div><b>Proposal P-0907</b> · scope: section (lines 6–25) · fixes APX-001, APX-002, APX-003, LLM-1 · model: standard deployment, 3.1k tokens</div>
+      <div class="row">${writeBtn('Add to change set → NGL-DEV1',"go({view:'pipeline'});toast('Proposal added to change set CS-031 (target NGL-DEV1).')")} <button class="btn" onclick="toast('Opens an editor on the proposal (mock)')">Edit proposal</button> <button class="btn" onclick="toast('Regenerate with a note (mock)')">Regenerate…</button></div></div>
+      <div class="grid g4" style="margin:10px 0"><div class="card kpi"><div class="n" style="color:var(--red)">4 → 0</div><div class="l">High findings after deterministic recheck</div></div><div class="card kpi"><div class="n">2 → 1</div><div class="l">SOQL statements (and outside loops)</div></div><div class="card kpi"><div class="n">2 → 1</div><div class="l">DML statements</div></div><div class="card kpi"><div class="n">+1</div><div class="l">Test to add: bulk 200-record stage change</div></div></div>
+      <div class="diffwrap"><div><div class="sub" style="margin-bottom:4px">Current (version 14, NGL Production)</div><div class="code">${oldLines.map(([no,l])=>`<div class="ln del"><span class="no">${no}</span><span class="tx">${fmt(l[1])||' '}</span></div>`).join('')}</div></div>
+      <div><div class="sub" style="margin-bottom:4px">Proposed</div><div class="code">${REWRITE_NEW.map((l,i)=>`<div class="ln ${l[0]}"><span class="no">${i+6}</span><span class="tx">${fmt(l[1])||' '}</span></div>`).join('')}</div></div></div>
+      <h3>Assumptions and risk notes from the proposal</h3><ul><li>Record type developer name <span class="mono">Strategic</span> exists in every target org (verified in NGL Production and NGL-DEV1 metadata).</li><li><span class="mono">DiscountApprovalService.markForReReview(Set&lt;Id&gt;)</span> is a new method — included in the same proposal.</li><li>Quote_After_Update flow also sets re-review; after this change both paths call the same service (graph shows the link).</li></ul>`;
+  } else if(S.ctab==='history'){
+    body=`<div class="grid g2"><div class="card"><h2>Revision timeline</h2><div class="timeline">${HISTORY.map(h=>`<div class="tl src-${h.src}"><b>v${h.v}</b> <span class="tag">${({snapshot:'Orgsmith snapshot',audit:'Setup audit trail',git:'git (hardis repo)',dep:'Orgsmith deployment'})[h.src]}</span><div class="sub" style="font-size:12px">${h.d} · ${h.who}</div><div>${h.txt}</div><div>${h.t.map(t=>`<span class="tag blue">${t}</span>`).join(' ')}</div><a href="#" onclick="toast('Opens diff v${h.v-1} → v${h.v}');return false" style="font-size:12px">diff with previous</a></div>`).join('')}</div></div>
+    <div class="card"><h2>Why "14 revisions"?</h2><table><tr><td>Orgsmith snapshots (since 2025-09)</td><td><b>8</b></td></tr><tr><td>git commits in customer repo (before tracking)</td><td><b>5</b></td></tr><tr><td>Orgsmith sandbox deployments</td><td><b>1</b></td></tr><tr><td class="sub">Audit-trail entries (not counted as content versions)</td><td class="sub">23</td></tr></table>
+    <h3>Tickets that touched this class</h3><table><tr><th>Ticket</th><th>Project</th><th>Status</th><th>Link source</th></tr>
+    <tr><td><span class="tag blue">NGLSUP-311</span> Stage change floods approvals</td><td>support</td><td>In progress</td><td>snapshot + manual</td></tr>
+    <tr><td><span class="tag blue">NGLIMP-1423</span> Strategic stage follow-ups</td><td>implementation</td><td>Done</td><td>git commit</td></tr>
+    <tr><td><span class="tag blue">NGLIMP-1401</span> Next review date</td><td>implementation</td><td>Done</td><td>Orgsmith CS-018</td></tr>
+    <tr><td><span class="tag blue">NGLSUP-201</span> Null owner error</td><td>support</td><td>Closed</td><td>git commit</td></tr></table></div></div>`;
+  } else {
+    body=`<div class="grid g2"><div class="card"><h2>Uses (downstream)</h2><ul><li>Account.Customer_Tier__c <span class="tag">reads</span></li><li>Discount_Approval__c <span class="tag">writes</span></li><li>DiscountApprovalService <span class="tag">calls</span></li><li>Task <span class="tag">creates</span></li></ul></div>
+    <div class="card"><h2>Used by (upstream)</h2><ul><li>OpportunityTrigger <span class="tag">calls</span></li><li>Sales_Rep_Core <span class="tag">grants access</span></li></ul><button class="btn pri" onclick="S.focus='a1';go({view:'graph'})">Open in dependency graph</button></div></div>`;
+  }
+  return bannerHtml()+`<div class="split"><div><div class="sub"><a href="#" onclick="go({view:'explorer'});return false">Explorer</a> › Apex Classes</div><h1>${n}</h1>
+   <div class="row" style="gap:8px"><span class="tag">ApexClass</span><span class="tag">API ${c.api||'—'}</span><span class="tag blue">${c.rev} revisions</span><span class="tag">last changed ${c.when} by ${c.who}</span>${c.t.map(t=>`<span class="tag blue">${t}</span>`).join('')}</div></div>
+   <div class="row"><button class="btn" onclick="toast('LLM review queued (est. USD 0.04; budget 38% used)')">Ask AI to review</button><button class="btn" onclick="S.ctab='rewrite';render()">Propose rewrite</button><button class="btn" onclick="go({view:'drift'})">Compare orgs</button></div></div>
+   <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.ctab===k?'on':''}" onclick="S.ctab='${k}';render()">${l}</button>`).join('')}</div>${body}`;
+}
+function findingCard(f){return `<div class="finding ${f.sev==='High'?'':'med'}"><div class="t">⚑ ${f.title}</div><div class="m">${f.id} · ${f.sev} · lines ${f.lines} · ${f.src==='model'?'<span class="tag violet">model</span>':'<span class="tag">rule</span>'}</div><div style="font-size:13px">${f.msg}</div><div style="font-size:13px;margin-top:6px"><b>Fix:</b> ${f.fix}</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn" onclick="S.ctab='rewrite';render()">Rewrite this</button><button class="btn" onclick="toast('Feedback saved')">Not useful</button></div></div>`}
+
+/* ---------- graph ---------- */
+function vGraph(){
+  return bannerHtml()+`<div class="split"><div><h1>Dependency graph</h1><div class="sub">${org().alias} · 61,204 edges · sources: Tooling MetadataComponentDependency + Orgsmith parsers · click a node to focus, double-click to open</div></div>
+  <div class="row"><input id="gsearch" placeholder="Find component…" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px" onchange="gFind(this.value)"></div></div>
+  <div class="graphwrap" style="margin-top:12px"><div class="gcanvas" id="gc"><svg id="gsvg" viewBox="-500 -300 1000 600"></svg>
+   <div class="gtools">${Object.keys(KNAME).map(k=>`<button class="chip ${S.hidden[k]?'':'on'}" onclick="S.hidden['${k}']=!S.hidden['${k}'];drawGraph();this.classList.toggle('on')"><span class="sw" style="background:${KCOL[k]}"></span>${KNAME[k]}</button>`).join('')}</div>
+   <div class="gzoom"><button class="chip ${S.dir==='up'?'on':''}" onclick="S.dir='up';render()">Used by (impact)</button><button class="chip ${S.dir==='down'?'on':''}" onclick="S.dir='down';render()">Uses</button><button class="chip ${S.dir==='both'?'on':''}" onclick="S.dir='both';render()">Both</button>
+   <span class="chip">Depth <input type="range" min="1" max="4" value="${S.depth}" oninput="S.depth=+this.value;drawGraph();this.nextElementSibling.textContent=this.value" style="width:70px;vertical-align:middle"><b>${S.depth}</b></span></div>
+   <div class="glegend">Rings = distance from the focused component · red halo = open high findings · edge label = kind of use</div></div>
+  <div class="card" id="impact"></div></div>`;
+}
+function bfs(start){
+  const dist={[start]:0},q=[start];
+  while(q.length){const cur=q.shift();if(dist[cur]>=S.depth)continue;
+    GE.forEach(([a,b])=>{let nx=null;if((S.dir==='up'||S.dir==='both')&&b===cur)nx=a;if((S.dir==='down'||S.dir==='both')&&a===cur)nx=b;
+      if(nx&&dist[nx]===undefined&&!S.hidden[GN.find(n=>n.id===nx).k]){dist[nx]=dist[cur]+1;q.push(nx)}})}
+  return dist;
+}
+function drawGraph(){
+  const svg=document.getElementById('gsvg');if(!svg)return;
+  const dist=bfs(S.focus);const rings={};Object.entries(dist).forEach(([id,d])=>{(rings[d]=rings[d]||[]).push(id)});
+  const pos={};Object.entries(rings).forEach(([d,ids])=>{d=+d;const r=d*125;ids.forEach((id,i)=>{const a=(i/ids.length)*Math.PI*2+d*.6-Math.PI/2;pos[id]=[Math.cos(a)*r*1.35,Math.sin(a)*r*.95]})});
+  // others (not reachable) parked faintly on outer ring
+  const others=GN.filter(n=>dist[n.id]===undefined&&!S.hidden[n.k]);others.forEach((n,i)=>{const a=(i/Math.max(others.length,1))*Math.PI*2;pos[n.id]=[Math.cos(a)*470,Math.sin(a)*280]});
+  let h=`<defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fa3c8"/></marker></defs>`;
+  for(let d=1;d<=S.depth;d++)h+=`<ellipse cx="0" cy="0" rx="${d*125*1.35}" ry="${d*125*.95}" fill="none" stroke="rgba(255,255,255,.05)" stroke-dasharray="3 6"/>`;
+  GE.forEach(([a,b,k])=>{if(!pos[a]||!pos[b])return;const on=dist[a]!==undefined&&dist[b]!==undefined;const [x1,y1]=pos[a],[x2,y2]=pos[b];const mx=(x1+x2)/2+(y2-y1)*.12,my=(y1+y2)/2-(x2-x1)*.12;
+    h+=`<path class="gedge" d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" stroke="${on?'rgba(143,163,200,.75)':'rgba(143,163,200,.12)'}" stroke-width="${on?1.6:1}" marker-end="url(#arr)"/>`;
+    if(on)h+=`<text x="${mx}" y="${my}" fill="#7f8ba5" font-size="9" text-anchor="middle">${k}</text>`});
+  GN.forEach(n=>{if(!pos[n.id])return;const [x,y]=pos[n.id];const on=dist[n.id]!==undefined;const f=n.id===S.focus;const r=f?22:14;
+    h+=`<g class="gnode" style="transform:translate(${x}px,${y}px);opacity:${on?1:.28}" onclick="S.focus='${n.id}';drawGraph()" ondblclick="${n.id==='a1'?"openComp('OpportunityTriggerHandler')":"toast('Opens component view (mock)')"}">
+     ${n.bad?`<circle r="${r+7}" fill="rgba(217,58,69,.35)" filter="url(#glow)"/>`:''}${f?`<circle r="${r+12}" fill="none" stroke="${KCOL[n.k]}" stroke-opacity=".5" stroke-width="2"><animate attributeName="r" values="${r+8};${r+16};${r+8}" dur="2.4s" repeatCount="indefinite"/></circle>`:''}
+     <circle r="${r}" fill="${KCOL[n.k]}" fill-opacity="${f?1:.9}" stroke="#0e1422" stroke-width="2" filter="${f?'url(#glow)':''}"/>
+     <text y="${r+14}" text-anchor="middle">${n.l}</text><text class="sub2" y="${r+26}" text-anchor="middle">${n.t}${on&&!f?' · '+dist[n.id]:''}</text></g>`});
+  svg.innerHTML=h;
+  // impact panel
+  const fn=GN.find(n=>n.id===S.focus);const lst=Object.entries(dist).filter(([id])=>id!==S.focus).sort((a,b)=>a[1]-b[1]);
+  const byK={};lst.forEach(([id])=>{const k=GN.find(n=>n.id===id).k;byK[k]=(byK[k]||0)+1});
+  document.getElementById('impact').innerHTML=`<h2>${S.dir==='down'?'What it uses':'Impact analysis'}</h2><div><b>${fn.l}</b> <span class="tag">${fn.t}</span></div>
+   <p class="sub" style="font-size:13px">${S.dir==='down'?'Components this one depends on':'If this changes or is deleted, <b>'+lst.length+' components</b> may be affected'} (depth ≤ ${S.depth}).</p>
+   <div style="margin-bottom:8px">${Object.entries(byK).map(([k,v])=>`<span class="tag" style="background:${KCOL[k]}33;color:#24304a">${v} ${KNAME[k]}</span>`).join(' ')}</div>
+   <ol class="impact">${lst.map(([id,d])=>{const n=GN.find(x=>x.id===id);const e=GE.find(([a,b])=>(a===id&&b===S.focus)||(b===id&&a===S.focus));return `<li><a href="#" onclick="S.focus='${id}';drawGraph();return false">${n.l}</a> <span class="tag">${n.t}</span> ${d>1?`<span class="tag">depth ${d}</span>`:''}${e?` <span class="tag blue">${e[2]}</span>`:''}${n.bad?' <span class="tag red">⚑ findings</span>':''}</li>`}).join('')||'<li class="sub">Nothing found at this depth.</li>'}</ol>
+   <div class="note">Ranking: depth, kind (writes &gt; reads &gt; displays), active vs inactive, test coverage. Dynamic references (e.g. field names in strings) are invisible to Salesforce's dependency API — Orgsmith's parsers add what they can and label the source.</div>`;
+}
+function gFind(v){const n=GN.find(n=>n.l.toLowerCase().includes(v.toLowerCase()));if(n){S.focus=n.id;drawGraph()}else toast('No match in mock graph')}
+
+function vFindings(){
+  const rows=[['APX-001','SOQL inside a loop','High',14,'OpportunityTriggerHandler, QuoteLineCalculator, +12'],['FLW-001','Get/Update elements inside a loop','High',5,'Work_Order_Dispatch, +4'],['APX-003','Hard-coded record id','High',9,'OpportunityTriggerHandler, +8'],['SEC-001','Modify All Data outside admin sets','High',2,'Pricing_Desk, Legacy_Integration'],['FLW-004','Retired automation still active (Workflow rule)','Medium',17,'Opportunity: 9, Quote: 5, +3'],['TRG-001','More than one trigger on Opportunity','High',1,'OpportunityTrigger, OpportunityAudit'],['VR-001','Validation rule without bypass','Low',61,'—'],['APX-008','API version older than 55','Low',38,'—']];
+  return bannerHtml()+`<h1>Findings</h1><div class="sub">${org().alias} · 31 open (7 high) · rule packs: Apex, Triggers, Flows, Validation rules, Security, Objects · model reviews this month: 42 components, USD 3.10</div>
+  <div class="card" style="padding:0;margin-top:12px"><table><tr><th>Rule</th><th>Finding</th><th>Severity</th><th>Count</th><th>Where</th><th>Useful rate</th></tr>${rows.map(r=>`<tr class="click" onclick="openComp('OpportunityTriggerHandler')"><td class="mono">${r[0]}</td><td><b>${r[1]}</b></td><td><span class="tag ${r[2]==='High'?'red':r[2]==='Medium'?'amber':''}">${r[2]}</span></td><td>${r[3]}</td><td class="sub">${r[4]}</td><td>${[92,88,97,100,74,100,41,63][rows.indexOf(r)]}%</td></tr>`).join('')}</table></div>
+  <div class="note" style="margin-top:10px">The same finding fingerprint appears in <b>11 other customers' orgs</b> for APX-003 → candidate for a shared fix pattern (portfolio module, later phase).</div>`;
+}
+
+function vDrift(){
+  const c=cust();const sbx=c.orgs.filter(o=>o.kind==='sandbox');const prod=c.orgs.find(o=>o.kind==='production');const other=c.orgs.find(o=>o.id===S.drift)||sbx[0];
+  const rows=[['ApexClass','QuoteLineCalculator','different','sandbox ahead','NGLIMP-1502'],['ApexClass','DiscountApprovalService','different','production hotfix','NGLSUP-318'],['CustomField','Quote.Discount_Reason__c','only in sandbox','sandbox ahead','NGLIMP-1502'],['Flow','Work_Order_Dispatch (v15 vs v13)','different','sandbox ahead','NGLSUP-318'],['ValidationRule','Quote.Lock_Discount_After_Approval','different','unknown','—'],['PermissionSet','Pricing_Desk','different','production hotfix','—'],['Layout','Quote Layout – Sales','only in production','production hotfix','—']];
+  return bannerHtml()+`<div class="split"><div><h1>Drift</h1><div class="sub">Compare the latest snapshots of two orgs (normalised hashes, so formatting noise is ignored)</div></div>
+  <div class="row"><span class="tag red">🔒 ${prod.alias}</span> ⇄ <select onchange="S.drift=this.value;render()" style="padding:6px;border-radius:7px;border:1px solid var(--line)">${sbx.map(o=>`<option value="${o.id}" ${o.id===other.id?'selected':''}>${o.alias}</option>`).join('')}</select></div></div>
+  <div class="grid g4" style="margin:12px 0"><div class="card kpi"><div class="n">14,861</div><div class="l">Equal</div></div><div class="card kpi"><div class="n" style="color:var(--warn)">18</div><div class="l">Different</div></div><div class="card kpi"><div class="n">3</div><div class="l">Only in ${other.alias}</div></div><div class="card kpi"><div class="n">2</div><div class="l">Only in production</div></div></div>
+  <div class="grid g2"><div class="card" style="padding:0"><table><tr><th>Type</th><th>Component</th><th>State</th><th>Likely reason</th><th>Ticket</th></tr>${rows.map(r=>`<tr class="click" onclick="toast('Shows side-by-side diff (structural for XML, line diff for code)')"><td>${r[0]}</td><td><b>${r[1]}</b></td><td><span class="tag ${r[2]==='different'?'amber':'blue'}">${r[2]}</span></td><td>${r[3]}</td><td>${r[4]!=='—'?`<span class="tag blue">${r[4]}</span>`:'—'}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Quote.Lock_Discount_After_Approval</h2><div class="sub" style="font-size:12px;margin-bottom:6px">errorConditionFormula — structural diff</div>
+  <div class="code"><div class="ln del"><span class="no">P</span><span class="tx">AND( ISPICKVAL(Approval_Status__c, "Approved"),</span></div><div class="ln add"><span class="no">S</span><span class="tx">AND( ISPICKVAL(Approval_Status__c, "Approved"), NOT($Permission.Edit_Approved_Discount),</span></div><div class="ln"><span class="no"> </span><span class="tx">     ISCHANGED(Discount__c) )</span></div></div>
+  <p class="sub" style="font-size:13px">Sandbox has a bypass that production does not. Not linked to any ticket or Orgsmith change set → "unknown". Suggested: link to <span class="tag blue">CR-0142</span>?</p></div></div>`;
+}
+
+function vCR(){
+  const list=[['CR-0142','Let West-region reps change discount after approval on strategic accounts','analysed','NGL-UAT','NGLSUP-322'],['CR-0139','Work orders: require site contact only for on-site visits','planned','NGL-DEV1','NGLIMP-1517'],['CR-0135','Renewal reminder 60 days instead of 30 for multi-year contracts','in change','NGL-DEV1','NGLIMP-1490']];
+  return bannerHtml()+`<div class="split"><div><h1>Change requests</h1><div class="sub">${cust().name} · CR agent uses the product wiki + read-only sandbox evidence</div></div><button class="btn pri" onclick="newCR()">New change request</button></div>
+  <div class="grid" style="grid-template-columns:300px 1fr;margin-top:12px"><div>${list.map(r=>`<div class="lcard ${S.cr===r[0]?'sel':''}" onclick="S.cr='${r[0]}';render()"><b>${r[0]}</b> <span class="tag ${r[2]==='analysed'?'green':r[2]==='planned'?'blue':'amber'}">${r[2]}</span><div style="margin:4px 0">${r[1]}</div><div class="sub" style="font-size:12px">target ${r[3]} · <span class="tag blue">${r[4]}</span></div></div>`).join('')}
+  <div class="card" style="margin-top:6px"><h2 style="font-size:13px">Agent run</h2><div class="steps">${[['Intake','done'],['Clarifying questions (1 answered)','done'],['Wiki consult (5 passages)','done'],['Sandbox read-only discovery (9 queries)','done'],['Correlate & analyse','done'],['Human review','cur'],['Implementation plan',''],['Approval & sandbox deploy','']].map((s,i)=>`<div class="step ${s[1]}"><span class="n">${i+1}</span><span>${s[0]}</span></div>`).join('')}</div><div class="sub" style="font-size:12px">tokens 41k · USD 0.61 · 7 min · remote_mutations: false</div></div></div>
+  <div>${crDoc()}</div></div>`;
+}
+function newCR(){openModal(`<h2>New change request</h2><p class="sub">Write it the way the customer said it — the agent will ask if something is unclear.</p>
+<label>Request</label><textarea style="width:100%;height:90px;padding:8px;border:1px solid var(--line);border-radius:8px">Our key-account team wants to change discounts on quotes even after they're approved, but only for the big strategic customers.</textarea>
+<div class="grid g2" style="margin-top:8px"><div><label>Target sandbox</label><select style="width:100%;padding:7px;border-radius:7px;border:1px solid var(--line)"><option>NGL-UAT</option><option>NGL-DEV1</option></select></div><div><label>JIRA ticket</label><input value="NGLSUP-330" style="width:100%;padding:7px;border-radius:7px;border:1px solid var(--line)"></div></div>
+<div class="note" style="margin-top:8px">Attach screenshots, logs, Word, Excel or PDF — converted to text in the browser before upload. Production cannot be chosen as a target.</div>
+<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="closeModal();toast('CR-0143 created; analysis queued (estimate USD 0.40–0.90).')">Create and analyse</button></div>`)}
+function crDoc(){
+  return `<div class="doc">
+  <div class="fm">title: NGL-UAT discount edit after approval — read-only analysis<br>status: draft · kind: read-only-org-analysis · created: 2026-12-07<br>target_org_alias: NGL-UAT (sandbox, IsSandbox=true) · remote_mutations: <b>false</b> · wiki snapshot: sales-core@2026-11-30</div>
+  <div class="chat" style="margin:12px 0"><div class="msg"><b>Request (NGLSUP-322, quoted as data)</b><br>"Reps in the West should be able to change the discount after the quote is approved, for strategic accounts. It's blocking renewals."</div>
+  <div class="msg"><b>Agent asked</b> · Does "strategic" mean the <span class="mono">Strategic_Account__c</span> checkbox or Customer Tier = Platinum? <br><b>Requester (Ana Ruiz)</b> · The checkbox.</div></div>
+  <h3>1 · Observed</h3><table><tr><th>Item</th><th>Detail</th></tr><tr><td>Task</td><td>Allow discount edits on approved quotes for West-region users on strategic accounts</td></tr><tr><td>Org access</td><td>Read-only: metadata store (stored, 2026-12-07 03:12) + live describe/SOQL GET</td></tr><tr><td>Capture window</td><td>2026-12-07T09:12Z – 09:19Z</td></tr><tr><td>No-write status</td><td>No deploy, DML or anonymous Apex</td></tr><tr><td>Evidence folder</td><td class="evi">evidence/NGL/NGL-UAT/CR-0142/20261207T0912Z/</td></tr><tr><td>Wiki pages</td><td class="evi">quote-approvals@9f3c21 · discount-governance@1a77e0 · validation-bypass-pattern@c04b9d</td></tr></table>
+  <h3>2 · Validated</h3>
+  <p><b>2.1 The block is a validation rule, not the approval process.</b> <span class="mono">Quote.Lock_Discount_After_Approval</span> is active and errors when <span class="mono">Approval_Status__c = Approved</span> and <span class="mono">Discount__c</span> changes. <span class="tag green">Stored</span><br><span class="evi">metadata: ValidationRule/Quote.Lock_Discount_After_Approval@v3 lines 4–7</span></p>
+  <p><b>2.2 "West region" is <span class="mono">User.Sales_Region__c = 'West'</span>;</b> 38 active users. <span class="tag blue">Live</span><br><span class="evi">evidence/…/soql/west-active-users.json rows[0]</span></p>
+  <p><b>2.3 "Strategic" is <span class="mono">Account.Strategic_Account__c = true</span></b> on 212 accounts; 61 approved quotes are on them. <span class="tag blue">Live</span><br><span class="evi">evidence/…/soql/strategic-approved-quotes.json rows[0..1]</span></p>
+  <p><b>2.4 Changing the discount re-triggers approval.</b> Flow <span class="mono">Quote_After_Update</span> (active, v12) calls <span class="mono">DiscountApprovalService</span> when <span class="mono">Discount__c</span> changes and resets <span class="mono">Approval_Status__c</span> to <i>Pending</i>. <span class="tag green">Stored</span> + graph<br><span class="evi">metadata: Flow/Quote_After_Update@v12 decision "Discount_Changed"; graph edge fl1→f1 reads</span></p>
+  <p><b>2.5 NGL-UAT already differs from production:</b> the rule there has a bypass on custom permission <span class="mono">Edit_Approved_Discount</span>, which is assigned to no one. <span class="tag amber">Drift</span><br><span class="evi">drift report NGL Production ⇄ NGL-UAT, item 5</span></p>
+  <h3>3 · Interpretation</h3><p>Lifting the validation rule alone would let the edit save and then immediately send the quote back for approval (2.4) — which is probably not what the requester expects ("blocking renewals").</p>
+  <h3>4 · Recommended approach</h3><p>Use a <b>scoped bypass</b> instead of loosening the global rule: a custom permission granted through a new permission set assigned to West-region users, and the rule's bypass also requires the strategic flag. Decide explicitly whether such edits should re-trigger approval.</p>
+  <table><tr><th>Alternative</th><th>Why not</th></tr><tr><td>Deactivate the rule</td><td>Affects every region and every account</td></tr><tr><td>Region check inside the formula</td><td>Hard to audit; the permission-set pattern is the wiki's documented approach (validation-bypass-pattern@c04b9d)</td></tr></table>
+  <h3>5 · Executable steps — no org write run yet</h3><ol>
+   <li><b>Confirm</b> with requester: should an edited discount on an approved strategic quote go back to approval? <span class="tag amber">confirm</span></li>
+   <li><b>Metadata</b>: CustomPermission <span class="mono">Edit_Approved_Discount</span> (exists in NGL-UAT, not in production) — include in package.</li>
+   <li><b>Metadata</b>: PermissionSet <span class="mono">West_Strategic_Discount_Edit</span> granting the custom permission and Edit on <span class="mono">Quote.Discount__c</span>.</li>
+   <li><b>Metadata</b>: ValidationRule formula → <span class="mono">AND(ISPICKVAL(Approval_Status__c,"Approved"), ISCHANGED(Discount__c), NOT(AND($Permission.Edit_Approved_Discount, Account.Strategic_Account__c)))</span></li>
+   <li><b>Metadata (if step 1 = no re-approval)</b>: Flow <span class="mono">Quote_After_Update</span> decision adds the same permission/strategic condition.</li>
+   <li><b>Config</b>: assign the permission set to the 38 West users — <i>manual in production by the customer's admin</i>; in sandbox via test users.</li></ol>
+  <h3>6 · Verification queries</h3><pre>SELECT Id, Name FROM PermissionSet WHERE Name = 'West_Strategic_Discount_Edit'
+SELECT COUNT() FROM PermissionSetAssignment WHERE PermissionSet.Name = 'West_Strategic_Discount_Edit'   -- expect 38 (sandbox: test users)
+SELECT Active, ErrorConditionFormula FROM ValidationRule WHERE ValidationName = 'Lock_Discount_After_Approval'   -- Tooling</pre>
+  <h3>7 · Negative-case checks</h3><ul><li>East-region user editing an approved strategic quote → still blocked.</li><li>West-region user, non-strategic account → still blocked.</li></ul>
+  <h3>8 · Gaps</h3><table><tr><th>Gap</th><th>Status</th></tr><tr><td>Re-approval wanted or not (step 1)</td><td>Open</td></tr><tr><td>UI behaviour of discountSlider LWC on locked quotes</td><td>Not checked</td></tr><tr><td>Wiki has no page on the LWC</td><td>no_coverage</td></tr></table>
+  <h3>9 · Risks</h3><table><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr><tr><td>Flow re-approval loop</td><td>Edited quotes return to Pending</td><td>Step 5, decided in step 1</td></tr><tr><td>Sandbox drift (2.5) deployed unknowingly</td><td>Unreviewed bypass reaches production later</td><td>Package built from analysis, drift item linked to this CR</td></tr><tr><td>Graph: 14 components depend on Discount__c</td><td>Unexpected side effects</td><td>Run QuoteLineCalculator tests in validation</td></tr></table>
+  <h3>10 · Confidence</h3><table><tr><td>Rule is the blocker</td><td><span class="tag green">High</span></td></tr><tr><td>Flow re-triggers approval</td><td><span class="tag green">High</span></td></tr><tr><td>Region/strategic mapping</td><td><span class="tag green">High</span> (confirmed by requester)</td></tr><tr><td>LWC unaffected</td><td><span class="tag amber">Medium</span></td></tr></table>
+  <h3>11 · Sources</h3><p class="evi">evidence/NGL/NGL-UAT/CR-0142/20261207T0912Z/ORG_EVIDENCE_MANIFEST.json · soql/west-active-users.json · soql/strategic-approved-quotes.json · wiki: quote-approvals@9f3c21, discount-governance@1a77e0, validation-bypass-pattern@c04b9d · tickets: NGLSUP-322</p>
+  <h3>12 · Next steps</h3><ol><li>Requester answers step 1.</li><li>Developer accepts the analysis → Orgsmith builds the implementation plan for NGL-DEV1.</li><li>Validate, approve, deploy to sandbox, run verification + negative checks.</li><li>Hand over to the customer's release pipeline (PR) for promotion.</li></ol>
+  <div class="row" style="margin-top:14px"><button class="btn ok" onclick="toast('Analysis accepted by you (developer). Building implementation plan…')">Accept analysis</button><button class="btn" onclick="toast('Feedback sent; the agent re-runs from Correlate')">Request changes</button>${writeBtn('Build implementation plan',"go({view:'pipeline'});toast('Plan created as change set CS-031 → NGL-DEV1')")}<button class="btn" onclick="toast('Exported as Markdown + JSON (orgsmith.cr-analysis/1)')">Export</button></div></div>`;
+}
+
+function vHistory(){
+  const c=cust();
+  const ev=[['2026-12-04 14:22','Jonas Berg','ApexClass QuoteLineCalculator','snapshot','NGLIMP-1502'],['2026-12-04 14:20','Jonas Berg','ValidationRule Quote.Lock_Discount_After_Approval','audit','NGLIMP-1502'],['2026-12-02 10:05','Dana Ortiz','Flow Work_Order_Dispatch v15','snapshot','NGLSUP-318'],['2026-12-01 16:40','Orgsmith CS-029','PermissionSet Pricing_Desk → NGL-DEV1','dep','NGLIMP-1511'],['2026-11-29 16:02','Mika Laine','ApexClass OpportunityTriggerHandler','snapshot','NGLSUP-311'],['2026-11-28 09:10','Tom Okafor','Layout Quote Layout – Sales','git','NGLIMP-1498']];
+  return bannerHtml()+`<div class="split"><div><h1>History & tickets</h1><div class="sub">${org().alias} · sources: Orgsmith snapshots, Setup audit trail (180 days), customer git repo, Orgsmith deployments, manual links</div></div><div class="row"><button class="btn">Filter: person</button><button class="btn">Filter: ticket</button><button class="btn">Last 30 days</button></div></div>
+  <div class="grid g2" style="margin-top:12px"><div class="card" style="padding:0"><table><tr><th>When</th><th>Who</th><th>Component</th><th>Source</th><th>Ticket</th></tr>${ev.map(e=>`<tr class="click" onclick="openComp('OpportunityTriggerHandler')"><td>${e[0]}</td><td>${e[1]}</td><td><b>${e[2]}</b></td><td><span class="tag">${e[3]}</span></td><td><span class="tag blue">${e[4]}</span></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>JIRA projects for ${c.name}</h2><table><tr><th>Project</th><th>Purpose</th><th>Adapter</th><th>Linked tickets</th></tr>${c.jira.map((j,i)=>`<tr><td><b>${j.key}</b></td><td><span class="tag ${j.purpose==='implementation'?'violet':'amber'}">${j.purpose}</span></td><td>JIRA Data Center</td><td>${[148,63][i]||12}</td></tr>`).join('')}</table>
+  <h3>Ticket → components</h3><table><tr><th>Ticket</th><th>Components</th><th>How linked</th></tr><tr><td><span class="tag blue">NGLIMP-1502</span> Tiered discount calc</td><td>QuoteLineCalculator, Quote.Discount_Reason__c, Lock_Discount_After_Approval</td><td>git + snapshot</td></tr><tr><td><span class="tag blue">NGLSUP-318</span> Dispatch flow timeouts</td><td>Work_Order_Dispatch, DiscountApprovalService</td><td>git</td></tr><tr><td><span class="tag blue">NGLSUP-311</span> Approval flood on stage change</td><td>OpportunityTriggerHandler</td><td>manual</td></tr></table>
+  <div class="note" style="margin-top:8px">Suggested links (lower confidence, from audit-trail timing): 3 waiting for review. The JIRA adapter is replaceable: Data Center today, Cloud later, same interface.</div></div></div>`;
+}
+
+function vPipeline(){
+  const lanes=[['Planned',[['CS-033','CR-0139 site contact rule','NGL-DEV1','3 items']]],['Validated (check-only)',[['CS-031','CR-0142 discount bypass + P-0907 rewrite','NGL-DEV1','6 items · tests 14/14']]],['Awaiting approval',[['CS-031','CR-0142 discount bypass + P-0907 rewrite','NGL-DEV1','releaser needed'],['CS-030','Remove SOQL loops in QuoteLineCalculator','NGL-UAT','releaser needed']]],['Deployed to sandbox',[['CS-029','Pricing_Desk permission fix','NGL-DEV1','verified ✓']]],['Handed over (PR)',[['CS-027','Renewal reminder 60 days','NGL-DEV1 → PR !214','hardis pipeline']]]];
+  return bannerHtml()+`<div class="split"><div><h1>Pipeline & approvals</h1><div class="sub">${cust().name} · adapter: <b>sfdx-hardis</b> (skeleton — CI/CD team to complete) · fallback: built-in Metadata API · <span class="lock">production is never a target</span></div></div></div>
+  <div class="lanes" style="margin-top:12px">${lanes.map(([n,cs])=>`<div class="lane"><h4>${n}<span>${cs.length}</span></h4>${cs.map(c=>`<div class="lcard ${S.cs===c[0]&&n==='Awaiting approval'?'sel':''}" onclick="S.cs='${c[0]}';render()"><b>${c[0]}</b><div>${c[1]}</div><div class="sub" style="font-size:12px">→ 🧪 ${c[2]}</div><div style="margin-top:4px"><span class="tag">${c[3]}</span></div></div>`).join('')}</div>`).join('')}</div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>Approval — deploy ${S.cs} to sandbox</h2>
+    <div class="check"><span class="ok">✓</span><span>Target <b>NGL-DEV1</b> is registered as <b>sandbox</b> (parent NGL Production)</span></div>
+    <div class="check"><span class="ok">✓</span><span>Login host <span class="mono">test.salesforce.com</span> matches sandbox pattern</span></div>
+    <div class="check"><span class="ok">✓</span><span>Live check: <span class="mono">Organization.IsSandbox = true</span>, org id …<b>QAA</b> matches registry (09:41:07)</span></div>
+    <div class="check"><span class="ok">✓</span><span>Org id is not any registered production org id</span></div>
+    <div class="check"><span class="ok">✓</span><span>Rollback snapshot of 6 components written and hash-verified</span></div>
+    <div class="check"><span class="ok">✓</span><span>Sandbox unchanged since plan (base hashes match)</span></div>
+    <div class="check"><span class="ok">✓</span><span>No destructive changes</span></div>
+    <div class="check"><span class="no">!</span><span>Two-person rule: requested by Mika Laine; you (Dana Ortiz) may approve</span></div>
+    <table style="margin-top:8px"><tr><th>Component</th><th>Action</th><th>Diff</th></tr><tr><td>ApexClass OpportunityTriggerHandler</td><td>replace</td><td>+22 / −16</td></tr><tr><td>ApexClass DiscountApprovalService</td><td>replace</td><td>+14 / −0</td></tr><tr><td>CustomPermission Edit_Approved_Discount</td><td>add</td><td>new</td></tr><tr><td>PermissionSet West_Strategic_Discount_Edit</td><td>add</td><td>new</td></tr><tr><td>ValidationRule Quote.Lock_Discount_After_Approval</td><td>replace</td><td>formula</td></tr><tr><td>Flow Quote_After_Update</td><td>replace</td><td>decision +1</td></tr></table>
+    <p class="sub" style="font-size:12px">Tests: RunSpecifiedTests (OpportunityTriggerHandlerTest, DiscountApprovalServiceTest, QuoteLineCalculatorTest) · Tickets NGLSUP-322, NGLSUP-311 · package hash <span class="mono">sha256:7c1e…a90b</span> — any change voids this approval.</p>
+    <div class="row"><button class="btn ok" onclick="approve()">Approve deploy to NGL-DEV1</button><button class="btn danger" onclick="toast('Rejected with reason (mock)')">Reject</button></div></div>
+   <div class="card"><h2>sfdx-hardis adapter — default flow (to be confirmed by CI/CD colleagues)</h2>
+    <div class="steps">${[['Prepare: clone customer repo, branch <span class="mono">orgsmith/CR-0142-discount-bypass</span> from <span class="mono">integration</span>','done'],['Stage: write 6 files to force-app, commit "NGLSUP-322 …"','done'],['Auth: short-lived token for <b>sandbox only</b>, isolated SF config dir','done'],['Validate: <span class="mono">sf hardis:project:deploy:smart --check</span>','done'],['Deploy to sandbox (after approval)','cur'],['Verify: run verification + negative-case queries',''],['Hand over: push branch, open PR to <span class="mono">integration</span> — customer pipeline promotes',''],['Cleanup: delete isolated auth dir','']].map((s,i)=>`<div class="step ${s[1]}"><span class="n">${i+1}</span><span>${s[0]}</span></div>`).join('')}</div>
+    <div class="note">Guards Orgsmith enforces around any adapter: only a verified sandbox is handed in; commands from an allow-list only; <span class="mono">--target-org</span> must be the temporary sandbox alias; no push to <span class="mono">main / master / prod* / preprod* / release*</span>; output redacted.</div></div></div>`;
+}
+function approve(){openModal(`<h2>Approve deployment to sandbox?</h2><p><b>CS-031</b> → 🧪 <b>NGL-DEV1</b> (IsSandbox=true, org id …QAA)</p><p class="sub">Package hash sha256:7c1e…a90b · 6 components · tests 3 classes · rollback snapshot ready.</p><label>Reason (recorded in the audit log)</label><input style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px" value="Reviewed analysis CR-0142 and rewrite P-0907"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn ok" onclick="closeModal();toast('Approved. Re-checking IsSandbox… ✓ Deploying to NGL-DEV1 (job J-88412).')">Approve</button></div>`)}
+
+function vSettings(){
+  const c=cust();
+  return bannerHtml()+`<h1>Settings</h1><div class="sub">Admin only · values of secrets are never shown — only where they come from</div>
+  <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Org registry — ${c.name}</h2><table><tr><th>Alias</th><th>Kind</th><th>Login host</th><th>Credential reference</th><th>Writes</th><th></th></tr>${c.orgs.map(o=>`<tr><td><b>${o.alias}</b></td><td>${o.kind==='production'?'<span class="tag red">production</span>':'<span class="tag green">sandbox</span>'}</td><td class="mono">${o.host}</td><td class="mono">${o.ref}</td><td>${o.kind==='production'?'<span class="lock">🔒 never</span>':'after approval'}</td><td><button class="btn" onclick="toast('Preflight: username ✓ password ✓ token ✓ domain ✓ — ready_for_login: true (no values shown)')">Preflight</button></td></tr>`).join('')}</table>
+  <div class="note" style="margin-top:8px"><b>pg:creds/…</b> = row in the team's credential database, read only by the worker through an internal statement. <b>env:…</b> = profile in the worker's secrets file. The browser and the model never receive either.</div></div>
+  <div class="card"><h2>Adapters</h2><table><tr><th>Port</th><th>Adapter</th><th>Status</th><th></th></tr>
+   <tr><td>JIRA</td><td>JIRA Data Center (REST v2, PAT)</td><td><span class="tag green">connected</span></td><td><button class="btn" onclick="toast('Test OK: server reachable, token valid')">Test</button></td></tr>
+   <tr><td>JIRA</td><td>JIRA Cloud (REST v3)</td><td><span class="tag">planned</span></td><td></td></tr>
+   <tr><td>Wiki</td><td>wiki-folder (reference) → wiki-http when the Wiki agent is ready</td><td><span class="tag amber">folder mode</span></td><td><button class="btn" onclick="toast('Wiki health: snapshot sales-core@2026-11-30, 1,284 active pages')">Test</button></td></tr>
+   <tr><td>Pipeline</td><td>sfdx-hardis (skeleton)</td><td><span class="tag amber">needs CI/CD team</span></td><td><button class="btn" onclick="toast('Opens adapter configuration (mock)')">Configure</button></td></tr>
+   <tr><td>Pipeline</td><td>Built-in Metadata API</td><td><span class="tag green">ready</span></td><td></td></tr>
+   <tr><td>Model</td><td>Azure OpenAI (service principal)</td><td><span class="tag green">connected</span></td><td></td></tr>
+   <tr><td>Mail</td><td>SMTP relay</td><td><span class="tag">not configured</span></td><td></td></tr></table>
+   <h3>Budget — ${c.name}</h3><div class="budget"><i style="width:${c.budget}%"></i></div><div class="sub" style="font-size:12px;margin-top:4px">USD ${(c.budget*0.5).toFixed(2)} of USD 50.00 this month · warn at 80% · stop at 100%</div>
+   <h3>Modules</h3>${['core','orgs','metadata','history','graph','findings','cr','pipeline','jira','wiki','assistant','admin'].map(m=>`<span class="tag">${m}</span>`).join(' ')}</div></div>`;
+}
+
+/* ===================== Render ===================== */
+function render(){
+  renderTop();renderSide();
+  const v={portfolio:vPortfolio,overview:vOverview,explorer:vExplorer,component:vComponent,graph:vGraph,findings:vFindings,drift:vDrift,cr:vCR,history:vHistory,pipeline:vPipeline,settings:vSettings}[S.view]||vPortfolio;
+  if(S.view!=='portfolio'&&!S.cust){S.cust='ngl';S.org='ngl-prod'}
+  document.getElementById('main').innerHTML=v();
+  if(S.view==='graph')drawGraph();
+}
+render();
+</script>
+</body>
+</html>

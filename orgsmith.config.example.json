@@ -1,0 +1,103 @@
+{
+  "dataDir": "data",
+  "secretsFile": ".env",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "allowedNetworks": [
+      "10.0.0.0/8",
+      "192.168.0.0/16"
+    ],
+    "sessionMinutes": 480,
+    "trustProxy": false,
+    "https": false
+  },
+  "database": {
+    "urlEnv": "ORGSMITH_DATABASE_URL",
+    "schema": "orgsmith",
+    "poolSize": 10
+  },
+  "registry": {
+    "urlEnv": "",
+    "productionTable": "public.customer_org",
+    "productionColumns": {
+      "orgId": "org",
+      "name": "org_name",
+      "customer": "customer_name",
+      "loginUrl": "connected_app_url",
+      "clientId": "client_id",
+      "clientSecret": "client_secret",
+      "username": "username",
+      "password": "password",
+      "securityToken": "security_token"
+    },
+    "sandboxTable": "public.customer_org_sandbox",
+    "createSandboxTable": true,
+    "productionWhere": "is_active"
+  },
+  "salesforce": {
+    "apiVersion": "60.0",
+    "extraHosts": [],
+    "extraSandboxHosts": [],
+    "allowSimulator": false,
+    "metadataTypes": [
+      "ApexClass",
+      "ApexTrigger",
+      "Flow",
+      "CustomObject",
+      "Layout",
+      "PermissionSet",
+      "CustomLabels"
+    ],
+    "retrieveBatchSize": 200,
+    "dailyApiCallCap": 5000,
+    "queryMaxRows": 200,
+    "nightlyRefreshHour": 2
+  },
+  "llm": {
+    "provider": "azure",
+    "monthlyTokensPerCustomer": 2000000,
+    "maxOutputTokens": 6000,
+    "maxAgentSteps": 14,
+    "pricePer1kInput": 0,
+    "pricePer1kOutput": 0,
+    "allowRecordSamples": false
+  },
+  "tickets": {
+    "adapter": "local",
+    "projectKey": "CR",
+    "jira": {
+      "baseUrl": "https://jira.example.internal",
+      "projectKey": "SFCR",
+      "tokenEnv": "JIRA_TOKEN",
+      "issueType": "Task"
+    }
+  },
+  "wiki": {
+    "sources": [
+      {
+        "id": "order-wiki",
+        "module": "Order",
+        "kind": "folder",
+        "location": "D:\\wiki\\order",
+        "productionOrgIds": []
+      }
+    ]
+  },
+  "pipeline": {
+    "adapter": "builtin",
+    "testLevel": "NoTestRun",
+    "git": {
+      "enabled": true,
+      "authorName": "Forge Orgsmith",
+      "authorEmail": "orgsmith@localhost"
+    },
+    "hardis": {
+      "repoUrlTemplate": "https://git.example.internal/sf/{customer}.git",
+      "integrationBranch": "integration"
+    }
+  },
+  "approvals": {
+    "allowSelfApproval": false
+  }
+}
